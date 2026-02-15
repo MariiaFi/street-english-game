@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Street English · liquid glass</title>
+  <style>
+    /* ===== RESET & GLOBAL ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Poppins', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 30% 10%, #1a2645, #0b1020 80%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* floating glowing orbs – moving gradient effect */
+    body::before {
+      content: '';
+      position: fixed;
+      width: 70vmax;
+      height: 70vmax;
+      top: 10vh;
+      left: -10vw;
+      background: radial-gradient(circle at 30% 50%, rgba(0, 255, 255, 0.15) 0%, transparent 60%);
+      filter: blur(60px);
+      animation: drift 18s infinite alternate ease-in-out;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      width: 80vmax;
+      height: 80vmax;
+      bottom: 0;
+      right: -10vw;
+      background: radial-gradient(circle at 70% 80%, rgba(200, 130, 255, 0.12) 0%, transparent 65%);
+      filter: blur(70px);
+      animation: drift2 22s infinite alternate ease-in-out;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    @keyframes drift {
+      0% { transform: translate(0, 0) scale(1); opacity: 0.7; }
+      100% { transform: translate(8%, 6%) scale(1.2); opacity: 0.9; }
+    }
+    @keyframes drift2 {
+      0% { transform: translate(0, 0) scale(1.2); opacity: 0.6; }
+      100% { transform: translate(-5%, -10%) scale(1); opacity: 1; }
+    }
+
+    #game-container {
+      width: 100%;
+      max-width: 400px;
+      background: rgba(18, 25, 45, 0.4);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-radius: 42px;
+      padding: 20px 16px 28px;
+      box-shadow: 0 30px 50px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(0, 255, 255, 0.15) inset, 0 0 30px rgba(0, 180, 255, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      position: relative;
+      z-index: 10;
+      transition: all 0.2s;
+    }
+
+    /* tiny glowing icons (decor) */
+    .glow-icon {
+      position: absolute;
+      font-size: 1.8rem;
+      opacity: 0.2;
+      filter: drop-shadow(0 0 8px cyan);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .icon-1 { top: 6%; left: 8%; transform: rotate(-5deg); }
+    .icon-2 { bottom: 12%; right: 5%; opacity: 0.25; filter: drop-shadow(0 0 12px #ff88c0); }
+    .icon-3 { top: 30%; right: 12%; opacity: 0.2; filter: drop-shadow(0 0 10px #aaffaa); }
+
+    /* ===== TYPOGRAPHY & COMMON ===== */
+    h1, h2, h3, p {
+      color: white;
+      font-weight: 400;
+      letter-spacing: 0.3px;
+    }
+
+    .title {
+      font-size: 2.2rem;
+      font-weight: 600;
+      background: linear-gradient(130deg, #b0f0ff, #cbaaff, #ffb3d9);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 4px;
+      text-shadow: 0 0 18px rgba(0,255,255,0.5);
+    }
+
+    .sub {
+      font-size: 0.9rem;
+      color: rgba(220, 235, 255, 0.7);
+      margin-bottom: 28px;
+    }
+
+    /* ===== GLASS CARD & BUTTONS ===== */
+    .glass-card {
+      background: rgba(18, 30, 55, 0.4);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-radius: 28px;
+      padding: 24px 20px;
+      border: 1px solid rgba(0, 255, 255, 0.25);
+      box-shadow: 0 15px 30px -10px black, 0 0 15px rgba(0, 200, 255, 0.3), 0 0 0 1px rgba(255,255,255,0.02) inset;
+      transition: transform 0.2s ease, box-shadow 0.2s;
+    }
+
+    .glass-button {
+      background: rgba(30, 40, 70, 0.45);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 255, 255, 0.4);
+      border-radius: 60px;
+      padding: 14px 22px;
+      color: white;
+      font-weight: 500;
+      font-size: 1.1rem;
+      text-align: center;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.5), 0 0 12px cyan;
+      transition: all 0.18s;
+      cursor: pointer;
+      user-select: none;
+      width: 100%;
+    }
+
+    .glass-button:active {
+      transform: scale(0.97);
+      box-shadow: 0 2px 8px black, 0 0 24px #ff77aa;
+      border-color: #ffb3d9;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+
+    .button-group .glass-button {
+      flex: 1 1 auto;
+      padding: 12px 10px;
+      font-size: 1rem;
+    }
+
+    /* progress bar */
+    .progress-bar-bg {
+      height: 10px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 20px;
+      margin: 20px 0 10px;
+      box-shadow: 0 0 6px rgba(0,255,255,0.2) inset;
+    }
+
+    .progress-fill {
+      height: 10px;
+      width: 0%;
+      background: linear-gradient(90deg, #5bd9ff, #c26eff);
+      border-radius: 20px;
+      box-shadow: 0 0 18px #77ddff;
+      transition: width 0.25s ease;
+    }
+
+    .score-row {
+      display: flex;
+      justify-content: space-between;
+      color: #c0d4ff;
+      font-weight: 400;
+      margin-top: 8px;
+    }
+
+    /* quiz options */
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .option {
+      background: rgba(22, 32, 55, 0.6);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 200, 255, 0.3);
+      border-radius: 24px;
+      padding: 16px 4px;
+      text-align: center;
+      color: white;
+      font-weight: 500;
+      transition: all 0.1s;
+      box-shadow: 0 0 0 0 transparent;
+      font-size: 1rem;
+    }
+
+    .option.correct-glow {
+      background: rgba(0, 255, 150, 0.25);
+      border-color: #5dffa0;
+      box-shadow: 0 0 28px #33ffbb;
+      transform: scale(1.02);
+    }
+
+    .option.wrong-shake {
+      animation: shake 0.2s ease-in-out;
+      background: rgba(255, 80, 80, 0.3);
+      border-color: #ff4f4f;
+      box-shadow: 0 0 25px red;
+    }
+
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+      100% { transform: translateX(0); }
+    }
+
+    /* countdown (speed) */
+    .countdown-ring {
+      width: 80px;
+      height: 80px;
+      border-radius: 80px;
+      background: rgba(0,0,0,0.3);
+      backdrop-filter: blur(10px);
+      border: 2px solid cyan;
+      box-shadow: 0 0 35px #0ff, inset 0 0 10px #0ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      font-weight: 600;
+      color: white;
+      margin: 10px auto 20px;
+    }
+
+    .word-display {
+      font-size: 2.5rem;
+      font-weight: 600;
+      background: linear-gradient(145deg, #fff, #d0ecff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin: 5px 0;
+      text-shadow: 0 0 25px cyan;
+    }
+
+    .transcription {
+      font-size: 1.2rem;
+      color: #b0c6ff;
+      letter-spacing: 1px;
+    }
+
+    .translation {
+      font-size: 1.4rem;
+      color: rgba(255,255,255,0.8);
+      margin-top: 10px;
+    }
+
+    .sound-btn {
+      background: transparent;
+      border: 1px solid cyan;
+      border-radius: 40px;
+      padding: 10px 20px;
+      color: white;
+      font-size: 1.1rem;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 0 12px cyan;
+      margin: 18px 0 8px;
+      width: fit-content;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .fade-up {
+      animation: fadeUp 0.3s ease;
+    }
+
+    @keyframes fadeUp {
+      0% { opacity: 0; transform: translateY(12px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* start screen */
+    .mode-btn {
+      margin: 8px 0;
+    }
+
+    footer {
+      margin-top: 24px;
+      color: rgba(180, 200, 255, 0.4);
+      font-size: 0.7rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <!-- glowing decorative mini icons (city vibe) -->
+  <div class="glow-icon icon-1">🚦</div>
+  <div class="glow-icon icon-2">🏛️</div>
+  <div class="glow-icon icon-3">🚲</div>
+
+  <div id="game-container" class="fade-up">
+    <!-- START SCREEN (default visible) -->
+    <div id="start-screen" class="start">
+      <h1 class="title">Street English</h1>
+      <p class="sub">Learn your city vocabulary</p>
+      <div style="margin-top: 30px;"></div>
+      <div class="glass-button mode-btn" id="btn-learn">🌿 Learn</div>
+      <div style="height: 12px;"></div>
+      <div class="glass-button mode-btn" id="btn-quiz">🧠 Quiz</div>
+      <div style="height: 12px;"></div>
+      <div class="glass-button mode-btn" id="btn-speed">⚡ Speed mode</div>
+      <footer>liquid glass · 2026</footer>
+    </div>
+
+    <!-- LEARN MODE -->
+    <div id="learn-screen" class="hidden">
+      <div class="glass-card" style="text-align: center;">
+        <div class="word-display" id="learn-word">sidewalk</div>
+        <div class="transcription" id="learn-ipa">/ˈsaɪd.wɔːk/</div>
+        <div class="translation" id="learn-ru">тротуар</div>
+        <div class="sound-btn" id="learn-speak">🔊 произнести</div>
+        <div class="button-group">
+          <div class="glass-button" id="learn-next">⏩ next</div>
+          <div class="glass-button" id="learn-back-home">🏠 exit</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZ MODE -->
+    <div id="quiz-screen" class="hidden">
+      <div class="glass-card">
+        <div class="score-row">
+          <span>🔹 <span id="quiz-score">0</span></span>
+          <span id="quiz-question-count">1 / 24</span>
+        </div>
+        <div class="progress-bar-bg"><div class="progress-fill" id="quiz-progress" style="width: 4%;"></div></div>
+        <div id="quiz-question-text" style="font-size: 1.6rem; margin: 16px 0 8px; color:#fff;">тротуар</div>
+        <div id="quiz-options" class="option-grid">
+          <!-- js injects 4 buttons -->
+        </div>
+        <div class="glass-button" id="quiz-next-word" style="margin-top: 20px; display: none;">➡️ следующий</div>
+        <div class="glass-button" id="quiz-back-home" style="margin-top: 12px;">🏠 меню</div>
+      </div>
+    </div>
+
+    <!-- SPEED MODE -->
+    <div id="speed-screen" class="hidden">
+      <div class="glass-card">
+        <div class="countdown-ring" id="speed-timer">30</div>
+        <div style="font-size: 1.5rem; color: #cce; text-align: center;">score <span id="speed-score">0</span></div>
+        <div id="speed-question" style="font-size: 1.4rem; margin: 12px 0 4px;">тротуар</div>
+        <div id="speed-options" class="option-grid">
+          <!-- options injected -->
+        </div>
+        <div class="glass-button" id="speed-back-home">🏠 exit</div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function() {
+      // --------------------- DICTIONARY ---------------------------------
+      const dictionary = [
+        { word: "sidewalk", ipa: "/ˈsaɪd.wɔːk/", ru: "тротуар" },
+        { word: "pavement", ipa: "/ˈpeɪv.mənt/", ru: "тротуар / мостовая" },
+        { word: "crosswalk", ipa: "/ˈkrɒs.wɔːk/", ru: "пешеходный переход" },
+        { word: "traffic light", ipa: "/ˈtræf.ɪk ˌlaɪt/", ru: "светофор" },
+        { word: "road", ipa: "/rəʊd/", ru: "дорога" },
+        { word: "street", ipa: "/striːt/", ru: "улица" },
+        { word: "avenue", ipa: "/ˈæv.ə.njuː/", ru: "проспект" },
+        { word: "bus stop", ipa: "/ˈbʌs ˌstɒp/", ru: "автобусная остановка" },
+        { word: "library", ipa: "/ˈlaɪ.brər.i/", ru: "библиотека" },
+        { word: "school", ipa: "/skuːl/", ru: "школа" },
+        { word: "shop", ipa: "/ʃɒp/", ru: "магазин" },
+        { word: "supermarket", ipa: "/ˈsuː.pəˌmɑː.kɪt/", ru: "супермаркет" },
+        { word: "pharmacy", ipa: "/ˈfɑː.mə.si/", ru: "аптека" },
+        { word: "hospital", ipa: "/ˈhɒs.pɪ.təl/", ru: "больница" },
+        { word: "park", ipa: "/pɑːk/", ru: "парк" },
+        { word: "bench", ipa: "/bentʃ/", ru: "скамейка" },
+        { word: "car", ipa: "/kɑːr/", ru: "машина" },
+        { word: "taxi", ipa: "/ˈtæk.si/", ru: "такси" },
+        { word: "bicycle", ipa: "/ˈbaɪ.sɪ.kəl/", ru: "велосипед" },
+        { word: "pedestrian", ipa: "/pəˈdes.tri.ən/", ru: "пешеход" },
+        { word: "building", ipa: "/ˈbɪl.dɪŋ/", ru: "здание" },
+        { word: "bridge", ipa: "/brɪdʒ/", ru: "мост" },
+        { word: "intersection", ipa: "/ˌɪn.təˈsek.ʃən/", ru: "перекресток" },
+        { word: "parking lot", ipa: "/ˈpɑːr.kɪŋ ˌlɒt/", ru: "парковка" }
+      ];
+
+      // ---------- speech synthesis ----------
+      function speakWord(word) {
+        if (!window.speechSynthesis) return;
+        const utterance = new SpeechSynthesisUtterance(word);
+        utterance.lang = 'en-US';
+        utterance.rate = 0.9;
+        window.speechSynthesis.cancel(); // avoid overlapping
+        window.speechSynthesis.speak(utterance);
+      }
+
+      // -------------- state ----------------
+      let currentMode = null; // 'learn', 'quiz', 'speed'
+      let learnIndex = 0;
+      let quizIndex = 0; // current question index (0-23)
+      let quizScore = 0;
+      let speedScore = 0;
+      let speedTimer = 30;
+      let speedInterval = null;
+      let speedQuestionObj = null;
+      let speedOptionsList = [];
+
+      // DOM elements
+      const startScreen = document.getElementById('start-screen');
+      const learnScreen = document.getElementById('learn-screen');
+      const quizScreen = document.getElementById('quiz-screen');
+      const speedScreen = document.getElementById('speed-screen');
+
+      // learn elements
+      const learnWord = document.getElementById('learn-word');
+      const learnIpa = document.getElementById('learn-ipa');
+      const learnRu = document.getElementById('learn-ru');
+      const learnSpeak = document.getElementById('learn-speak');
+      const learnNext = document.getElementById('learn-next');
+      const learnBack = document.getElementById('learn-back-home');
+
+      // quiz elements
+      const quizScoreSpan = document.getElementById('quiz-score');
+      const quizCountSpan = document.getElementById('quiz-question-count');
+      const quizProgress = document.getElementById('quiz-progress');
+      const quizQuestion = document.getElementById('quiz-question-text');
+      const quizOptionsDiv = document.getElementById('quiz-options');
+      const quizNextBtn = document.getElementById('quiz-next-word');
+      const quizBackHome = document.getElementById('quiz-back-home');
+
+      // speed
+      const speedTimerDiv = document.getElementById('speed-timer');
+      const speedScoreSpan = document.getElementById('speed-score');
+      const speedQuestionDiv = document.getElementById('speed-question');
+      const speedOptionsDiv = document.getElementById('speed-options');
+      const speedBackHome = document.getElementById('speed-back-home');
+
+      // Buttons start
+      document.getElementById('btn-learn').addEventListener('click', startLearn);
+      document.getElementById('btn-quiz').addEventListener('click', startQuiz);
+      document.getElementById('btn-speed').addEventListener('click', startSpeed);
+
+      // Helper: hide all screens
+      function hideAllScreens() {
+        startScreen.classList.add('hidden');
+        learnScreen.classList.add('hidden');
+        quizScreen.classList.add('hidden');
+        speedScreen.classList.add('hidden');
+      }
+
+      // ----------------- LEARN --------------------
+      function startLearn() {
+        hideAllScreens();
+        learnScreen.classList.remove('hidden');
+        currentMode = 'learn';
+        learnIndex = 0;
+        updateLearnCard();
+      }
+
+      function updateLearnCard() {
+        const entry = dictionary[learnIndex];
+        learnWord.textContent = entry.word;
+        learnIpa.textContent = entry.ipa;
+        learnRu.textContent = entry.ru;
+      }
+
+      learnSpeak.addEventListener('click', () => {
+        if (currentMode === 'learn') speakWord(dictionary[learnIndex].word);
+      });
+
+      learnNext.addEventListener('click', () => {
+        if (learnIndex < dictionary.length - 1) {
+          learnIndex++;
+        } else {
+          learnIndex = 0; // loop
+        }
+        updateLearnCard();
+      });
+
+      learnBack.addEventListener('click', () => {
+        hideAllScreens();
+        startScreen.classList.remove('hidden');
+        currentMode = null;
+      });
+
+      // ----------------- QUIZ --------------------
+      function startQuiz() {
+        hideAllScreens();
+        quizScreen.classList.remove('hidden');
+        currentMode = 'quiz';
+        quizIndex = 0;
+        quizScore = 0;
+        updateQuizDisplay();
+      }
+
+      function updateQuizDisplay() {
+        quizScoreSpan.textContent = quizScore;
+        quizCountSpan.textContent = `${quizIndex+1} / ${dictionary.length}`;
+        const percent = ((quizIndex) / dictionary.length) * 100;
+        quizProgress.style.width = percent + '%';
+
+        const current = dictionary[quizIndex];
+        // question: show russian, find en
+        quizQuestion.textContent = current.ru;
+
+        // generate 4 options: one correct, 3 random distinct other words
+        let others = dictionary.filter((_, idx) => idx !== quizIndex).map(e => e.word);
+        // shuffle
+        others.sort(() => Math.random() - 0.5);
+        let options = [current.word, ...others.slice(0,3)];
+        options.sort(() => Math.random() - 0.5); // shuffle
+
+        quizOptionsDiv.innerHTML = '';
+        options.forEach(opt => {
+          const btn = document.createElement('div');
+          btn.classList.add('option');
+          btn.textContent = opt;
+          btn.dataset.word = opt;
+          btn.addEventListener('click', (e) => handleQuizAnswer(e, current.word));
+          quizOptionsDiv.appendChild(btn);
+        });
+        quizNextBtn.style.display = 'none';
+      }
+
+      function handleQuizAnswer(e, correctWord) {
+        const target = e.currentTarget;
+        const chosen = target.dataset.word;
+
+        // disable all options to avoid double click
+        document.querySelectorAll('#quiz-options .option').forEach(opt => {
+          opt.style.pointerEvents = 'none';
+        });
+
+        if (chosen === correctWord) {
+          target.classList.add('correct-glow');
+          quizScore++;
+          quizScoreSpan.textContent = quizScore;
+        } else {
+          target.classList.add('wrong-shake');
+          // also highlight correct one (optional)
+          document.querySelectorAll('#quiz-options .option').forEach(btn => {
+            if (btn.dataset.word === correctWord) btn.classList.add('correct-glow');
+          });
+        }
+
+        // show next button
+        quizNextBtn.style.display = 'block';
+      }
+
+      quizNextBtn.addEventListener('click', () => {
+        if (quizIndex < dictionary.length - 1) {
+          quizIndex++;
+          updateQuizDisplay();
+        } else {
+          // end of quiz -> show menu (or restart)
+          alert('🎉 Quiz finished! Score: ' + quizScore + '/' + dictionary.length);
+          hideAllScreens();
+          startScreen.classList.remove('hidden');
+          currentMode = null;
+        }
+      });
+
+      quizBackHome.addEventListener('click', () => {
+        hideAllScreens();
+        startScreen.classList.remove('hidden');
+        currentMode = null;
+      });
+
+      // ----------------- SPEED MODE --------------------
+      function startSpeed() {
+        hideAllScreens();
+        speedScreen.classList.remove('hidden');
+        currentMode = 'speed';
+        speedScore = 0;
+        speedTimer = 30;
+        speedScoreSpan.textContent = '0';
+        speedTimerDiv.textContent = '30';
+
+        if (speedInterval) clearInterval(speedInterval);
+        speedInterval = setInterval(() => {
+          speedTimer--;
+          speedTimerDiv.textContent = speedTimer;
+          if (speedTimer <= 0) {
+            clearInterval(speedInterval);
+            speedInterval = null;
+            alert(`⏰ Time out! Your score: ${speedScore}`);
+            hideAllScreens();
+            startScreen.classList.remove('hidden');
+            currentMode = null;
+          }
+        }, 1000);
+
+        generateSpeedQuestion();
+      }
+
+      function generateSpeedQuestion() {
+        if (!currentMode || currentMode !== 'speed') return; // if mode ended
+        // pick random word
+        const correctIdx = Math.floor(Math.random() * dictionary.length);
+        speedQuestionObj = dictionary[correctIdx];
+        speedQuestionDiv.textContent = speedQuestionObj.ru;  // question in russian
+
+        let others = dictionary.filter((_, idx) => idx !== correctIdx).map(e => e.word);
+        others.sort(() => Math.random() - 0.5);
+        let options = [speedQuestionObj.word, ...others.slice(0,3)];
+        options.sort(() => Math.random() - 0.5);
+
+        speedOptionsDiv.innerHTML = '';
+        options.forEach(opt => {
+          const btn = document.createElement('div');
+          btn.classList.add('option');
+          btn.textContent = opt;
+          btn.dataset.word = opt;
+          btn.addEventListener('click', (e) => handleSpeedAnswer(e, speedQuestionObj.word));
+          speedOptionsDiv.appendChild(btn);
+        });
+      }
+
+      function handleSpeedAnswer(e, correctWord) {
+        if (!currentMode || currentMode !== 'speed') return;
+        const target = e.currentTarget;
+        const chosen = target.dataset.word;
+
+        // disable clicks briefly
+        document.querySelectorAll('#speed-options .option').forEach(btn => {
+          btn.style.pointerEvents = 'none';
+        });
+
+        if (chosen === correctWord) {
+          target.classList.add('correct-glow');
+          speedScore++;
+          speedScoreSpan.textContent = speedScore;
+        } else {
+          target.classList.add('wrong-shake');
+          // show correct answer
+          document.querySelectorAll('#speed-options .option').forEach(btn => {
+            if (btn.dataset.word === correctWord) btn.classList.add('correct-glow');
+          });
+        }
+
+        // next question after short delay
+        setTimeout(() => {
+          if (currentMode === 'speed') {
+            // re-enable
+            generateSpeedQuestion();
+          }
+        }, 400);
+      }
+
+      speedBackHome.addEventListener('click', () => {
+        if (speedInterval) clearInterval(speedInterval);
+        speedInterval = null;
+        hideAllScreens();
+        startScreen.classList.remove('hidden');
+        currentMode = null;
+      });
+
+      // extra safety: stop timer on mode exit
+      window.addEventListener('load', ()=>{ 
+        // preload nothing 
+      });
+
+    })();
+  </script>
+</body>
+</html>
